@@ -180,6 +180,7 @@ if 1:  # Open catalogs
         print("You can use 2 digit or 4 digit years.  If you give an invalid year,")
         print("the next valid year's catalog will be opened.")
         exit(0)
+
 if __name__ == "__main__":
     d = {}  # Options dictionary
     args = ParseCommandLine(d)

@@ -345,7 +345,7 @@ Box 18
     18:3:?    1N5817G Schottky diode, 20 PIV, 1 A 🟦 diode
     18:4:?    AGC fuse holder, panel mount 🟦 fuse
     18:4:?    2 A AGC slo-blo fuses 🟦 fuse
-    18:5:?    IRF630 N-ch MOSFET 200 V 9 A 290 mΩ 62 °C/W TO-220 🟦 MOSFET
+    18:5:?    IRF630 N-ch MOSFET 200 V, 9 A, 290 mΩ 62 °C/W TO-220 🟦 MOSFET
     18:5:?    Socket, 8-pin DIP 🟦 socket
     18:6:?    16 pin ZIF socket 🟦 socket
     18:6:?    Jumper, 0.1 inch 🟦 jumper
@@ -353,7 +353,7 @@ Box 18
     18:8:?    Jumper, fits 8-pin DIP socket 🟦 jumper
     18:9:?    Fuse, AGC, various sizes 🟦 fuse
     18:10:?    1A 250 V lever snap action microswitch 🟦 switch
-    18:11:M    2N7000 MOSFET transistor TO92 60 V 200 mA 🟦 MOSFET
+    18:11:M    2N7000 N-ch MOSFET transistor 60 V, 200 mA, TO92 🟦 MOSFET
     18:12:?    IC tube pin (closes IC antistatic tube off) 🟦 misc
     18:12:?    0.2 A AGC-size fuse for Aneng 870 DMM 🟦 fuse
 
@@ -398,10 +398,10 @@ Box 20
     20:4:1    6N139 opto isolator Darlington 🟦 opto
     20:4:8    Diac 🟦 misc
     20:4:1    HP 6N139 optocoupler 🟦 opto
-    20:5:15   IRF540 MOSFET 33 A, 100 V, 44 mohm 🟦 MOSFET
+    20:5:15   IRF540 N-ch MOSFET 100 V, 33 A, 44 mΩ 🟦 MOSFET
     20:6:1    74F240 octal buffer with 3-state outputs 🟦 TTL
     20:6:2    BTB08600BW Sensitive gate triac 8 A 600 V TO-220 🟦  misc
-    20:7:2    IRF3205 MOSFET TO-220 🟦  MOSFET
+    20:7:2    IRF3205 N-ch MOSFET 55 V, 110 A, 8 mΩ TO-220 🟦  MOSFET
     20:7:2    LM3909 LED flasher 🟦  IC
     20:8:1    74LS251M 3 state 1-of-8 line data selector/mux 🟦 TTL
     20:9:10   7812 voltage regulator TO220 🟦 linear
@@ -554,10 +554,10 @@ Box 29
     29:1:w    USB-A 5 V to 12 V output boost converter 🟦 converter
     29:1:?    BNC jacks & hardware (in plastic bag) 🟦 connector
     29:2:?    BNC jacks & hardware 🟦 connector
-    29:3:20   2N7000 MOSFET transistor TO92 60 V 200 mA 🟦 MOSFET
+    29:3:20   2N7000 N-ch MOSFET transistor 60 V, 200 mA, TO92 🟦 MOSFET
     29:3:1    120 V blue voltage monitor MPJA 34660 🟦 module
     29:4:?    Normally closed thermostats 40, 50, 60, 65[5]150 °C, MPJA 38152 🟦 thermostat
-    29:4:15   STP40NF10L N-Ch MOSFET 100 V 40 A ProtoSupplies XTR-82 🟦 MOSFET
+    29:4:15   STP40NF10L N-ch MOSFET 100 V 40 A ProtoSupplies XTR-82 🟦 MOSFET
     29:5:?    Rubber tips & plugs for banana test leads 🟦 probe
     29:6:?    Normally open thermostats 40, 50, 60, 65[5]150 °C, MPJA 35719 🟦 thermostat
     29:7:?    Standard toggle switch safety cover 🟦 switch
@@ -575,7 +575,7 @@ Box 30
     30:1:1    MPJA 37882 looping relay PCB (from Richard) 🟦 relay
     30:1:1    Small prototyping PC boards (from Richard) 🟦 PCB
     30:2:?    ZK-TD2 timer module $4.6 ea banggood 19Nov2021 /elec/projects/TimerBox.odt 🟦 module
-    30:3:?    IRFZ44N N-ch MOSFET 55 V 49 A 17.5 mΩ 62 °C/W TO220 🟦 MOSFET
+    30:3:?    IRFZ44N N-ch MOSFET 55 V, 49 A, 17.5 mΩ TO220 🟦 MOSFET
     30:4:7    Buck converter banggood 30Dec2019 $1.2 🟦 PCB
     30:5:?    5 V relay, 2.5 mA @ 5 V, 15 A 125 V (new 7 Aug 2017 banggood) 🟦 relay
     30:6:?    12 V 10 A relay, 60 mA closed (new 19 May 2022, Amazon, $2) 🟦 relay
