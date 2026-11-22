@@ -36,7 +36,7 @@ if 1:  # Header
         from lwtest import Assert
         from dputil import PP
         pp = PP()   # Get pprint with current screen width
-        if 0:
+        if 1:
             import debug
             debug.SetDebugger()
     if 1:   # Global variables
@@ -66,76 +66,90 @@ if 1:   # Instrument data
         Prototyping
     '''.split())
     data = '''
-        # inst_num ; model_num ; manufacturer ; SN ; Received ; Cost ; Category ; Description
+        # Fields
+            # 0     inst_num
+            # 1     model_num
+            # 2     manufacturer
+            # 3     SN
+            # 4     Received
+            # 5     Cost
+            # 6     Category
+            # 7     Description
+            # 8     Power cost cents/day
+            #         NA means battery operated
+            #         -- means not measured yet
+            #         USB means it's a USB 5 V device; following number is current in mA
+            #         Typically measured with Kill-a-Watt
         # The inst_num must be an integer > 0 and sequential.  If a particular
         # instrument is retired, disposed of, etc., then put a '*' after the inst_num.
         # Aneng stuff
-            1 ; 870 ; Aneng ; None ; 10Aug2023 ; 35 ; DMM ; 20000 count DMM
-            2 ; 8009 ; Aneng ; ; .....2019 ; 20 ; DMM ; 9999 count DMM 
-            3 ; AOS03 ; Aneng ; ; 29Oct2024 ; 80 ; DMM ; 20000 count DMM & scope
+            1 ; 870 ; Aneng ; None ; 10Aug2023 ; 35 ; DMM ; 20000 count DMM ; NA
+            2 ; 8009 ; Aneng ; ; .....2019 ; 20 ; DMM ; 9999 count DMM  ; NA
+            3 ; AOS03 ; Aneng ; ; 29Oct2024 ; 80 ; DMM ; 20000 count DMM & scope ; NA
 
         # HP stuff
-            4 ; E3615A ; HP ; KR72705221 ; 27Sep2021 ; 95 ; DCPS ; 20 V @ 3 A power supply #2
-            5 ; E3615A ; HP ; KR83506480 ; .....2002 ; 100 ; DCPS ; 20 V @ 3 A power supply #1
-            6 ; E3614A ; HP ; KR31500964 ; 24Sep2024 ; 60 ; DCPS ; 8 V @ 6A power supply 
-            7 ; 6115A ; HP ; ; ..Jul2006 ; 72 ; DCPS ; 100 V @ 0.4 A power supply
-            8 ; 6236B ; HP ; ; .2Dec2025 ; 35 ; DCPS ; Triple power supply
-            9 ; 62012G ; HP ; ; 22Oct2021 ; 36 ; DCPS ; 12 V @ 12 A power supply
-            10 ; 6033A ; HP ; ; .....2015 ; 0 ; DCPS ; 20 V @ 30 A power supply
-            11 ; 6038A ; HP ; ; .....2007 ; 150 ; DCPS ; 60 V @ 10 A power supply
-            12* ; 6181C ; HP ; 2423A-01997 ; 16Feb2021 ; 157 ; DCPS ; Current source
-            13 ; 3466A ; HP ; 1716A-10634 ; 16Jan2021 ; 60 ; DMM ; 4.5 digit DMM with AC+DC
-            14 ; 427A ; HP ; 0947A22983 ; 27Sep2021 ; 158 ; AnalogMeter ; Voltmeter
-            15 ; 3435A ; HP ; ; .....1978 ; 350 ; DMM; 3.5 digit multimeter
-            16 ; 3400A ; HP ; ; .....1987 ; 65 ; AnalogMeter; 10 MHz RMS voltmeter
-            17 ; 400EL ; HP ; 1208A26958 ; .1Nov2024 ; 55 ; AnalogMeter ; 10 MHz AC voltmeter
-            18 ; 54601B ; HP ; ; .....2006 ; 600 ; Scope ; 100 MHz 4 channel scope
+            4 ; E3615A ; HP ; KR72705221 ; 27Sep2021 ; 95 ; DCPS ; 20 V @ 3 A power supply #2 ; 1.9
+            5 ; E3615A ; HP ; KR83506480 ; .....2002 ; 100 ; DCPS ; 20 V @ 3 A power supply #1 ; 1.9
+            6 ; E3614A ; HP ; KR31500964 ; 24Sep2024 ; 60 ; DCPS ; 8 V @ 6A power supply ; 1.9
+            7 ; 6115A ; HP ; ; ..Jul2006 ; 72 ; DCPS ; 100 V @ 0.4 A power supply ; --
+            8 ; 6236B ; HP ; ; .2Dec2025 ; 35 ; DCPS ; Triple power supply ; --
+            9 ; 62012G ; HP ; ; 22Oct2021 ; 36 ; DCPS ; 12 V @ 12 A power supply ; 35
+            10 ; 6033A ; HP ; ; .....2015 ; 0 ; DCPS ; 20 V @ 30 A power supply ; --
+            11 ; 6038A ; HP ; ; .....2007 ; 150 ; DCPS ; 60 V @ 10 A power supply ; --
+            12* ; 6181C ; HP ; 2423A-01997 ; 16Feb2021 ; 157 ; DCPS ; Current source ; --
+            13 ; 3466A ; HP ; 1716A-10634 ; 16Jan2021 ; 60 ; DMM ; 4.5 digit DMM with AC+DC ; --
+            14 ; 427A ; HP ; 0947A22983 ; 27Sep2021 ; 158 ; AnalogMeter ; Voltmeter ; 0.5
+            15 ; 3435A ; HP ; ; .....1978 ; 350 ; DMM; 3.5 digit multimeter ; --
+            16 ; 3400A ; HP ; ; .....1987 ; 65 ; AnalogMeter; 10 MHz RMS voltmeter ; 7
+            17 ; 400EL ; HP ; 1208A26958 ; .1Nov2024 ; 55 ; AnalogMeter ; 10 MHz AC voltmeter ; 6
+            18 ; 54601B ; HP ; ; .....2006 ; 600 ; Scope ; 100 MHz 4 channel scope ; 50
 
         # GR stuff
-            19 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3)
-            20 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3)
-            21 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3)
-            22 ; 1432-N ; GR ; ; .....2000 ; 75 ; Resistance; 5 decade resistance box 10 kΩ
-            23 ; W10 ; GR ; ; .....1969 ; 0 ; Transformer ; 10 A Variac
+            19 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3) ; NA
+            20 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3) ; NA
+            21 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3) ; NA
+            22 ; 1432-N ; GR ; ; .....2000 ; 75 ; Resistance; 5 decade resistance box 10 kΩ ; NA
+            23 ; W10 ; GR ; ; .....1969 ; 0 ; Transformer ; 10 A Variac ; NA
 
         # B&K stuff
-            24 ; 886 ; B&K ; ; .....2008 ; 350 ; LCR ; LCR meter
-            25 ; 8500 ; B&K ; ; .....2012 ; 0 ; DCLoad ; 300 W DC load
-            26 ; 9130 ; B&K ; ; .....2008 ; 600 ; DCPS ; Triple DC power supply
+            24 ; 886 ; B&K ; ; .....2008 ; 350 ; LCR ; LCR meter ; NA
+            25 ; 8500 ; B&K ; ; .....2012 ; 0 ; DCLoad ; 300 W DC load ; --
+            26 ; 9130 ; B&K ; ; .....2008 ; 600 ; DCPS ; Triple DC power supply ; --
 
         # Other
-            27 ; DHO804 ; Rigol ; ; ..Dec2024 ; 373 ; Scope ; 70 MHz 4 channel scope
-            28 ; FY6900-60M ; FeelElec ; ; 11Dec2025 ; 135 ; Generator ; 60 MHz 2-ch fn generator
-            29 ; STATION-75 ; CSI ; ; .....2024 ; 53 ; Soldering ; 75 W soldering iron
-            30 ; 4001 ; ContSpec ; ; .....1985 ; 200 ; Generator ; Pulse generator
-            31 ; CT2593-2 ; Cal Test ; ; .....2015 ; 250 ; Scope ; 700 V 25 MHz diff. scope probe
-            32 ; 4221 ; L&N ; 1587111 ; 12Jan2021 ; 145 ; Standard ; 0.1 Ω standard
-            33 ; 927F ; Eiden ; HK69227 ; 19May2010 ; 19 ; Attenuator ; 2 GHz 70 dB attenuator
-            34 ; None ; EDFM ; None ; 23Sep2021 ; 200 ; Resistance ; RC box
-            35 ; VP-7201A ; Panasonic ; ; 7Oct2021 ; 132 ; Generator ; RC oscillator
-            36 ; TC1 ; NIU ; ; .....2018 ; 30 ; ComponentTest ; Multifunction component tester
-            37 ; 260-7 ; Simpson ; ; .....2024 ; 0 ; AnalogMeter; VOM
+            27 ; DHO804 ; Rigol ; ; ..Dec2024 ; 373 ; Scope ; 70 MHz 4 channel scope ; 35
+            28 ; FY6900-60M ; FeelElec ; ; 11Dec2025 ; 135 ; Generator ; 60 MHz 2-ch fn generator ; --
+            29 ; STATION-75 ; CSI ; ; .....2024 ; 53 ; Soldering ; 75 W soldering iron ; --
+            30 ; 4001 ; ContSpec ; ; .....1985 ; 200 ; Generator ; Pulse generator ; --
+            31 ; CT2593-2 ; Cal Test ; ; .....2015 ; 250 ; Scope ; 700 V 25 MHz diff. scope probe ; NA
+            32 ; 4221 ; L&N ; 1587111 ; 12Jan2021 ; 145 ; Standard ; 0.1 Ω standard ; NA
+            33 ; 927F ; Eiden ; HK69227 ; 19May2010 ; 19 ; Attenuator ; 2 GHz 70 dB attenuator ; NA
+            34 ; None ; EDFM ; None ; 23Sep2021 ; 200 ; Resistance ; RC box ; NA
+            35 ; VP-7201A ; Panasonic ; ; 7Oct2021 ; 132 ; Generator ; RC oscillator ; --
+            36 ; TC1 ; NIU ; ; .....2018 ; 30 ; ComponentTest ; Multifunction component tester ; USB
+            37 ; 260-7 ; Simpson ; ; .....2024 ; 0 ; AnalogMeter; VOM ; NA
 
         # Transformers
-            38 ; None ; Stancor ; None ; 19Oct2021 ; 15 ; Transformer ; 1 kVA 115-230 V autotransformer
-            39 ; TO92 ; M&G ; None ; 19Oct2021 ; 13 ; Transformer ; Transformer
-            40 ; TO120 ; M&G ; None ; 19Oct2021 ; 13 ; Transformer ; Transformer (qty 2)
-            41 ; None ; Triad ; None ; 22Oct2021 ; 15 ; Transformer ; 1 kVA 115-230 V autotransformer
-            42 ; AS23723 ; GE ; ; .....2007 ; 100 ; Transformer ; 1 kW medical isol. transformer
+            38 ; None ; Stancor ; None ; 19Oct2021 ; 15 ; Transformer ; 1 kVA 115-230 V autotransformer ; NA
+            39 ; TO92 ; M&G ; None ; 19Oct2021 ; 13 ; Transformer ; Transformer ; NA
+            40 ; TO120 ; M&G ; None ; 19Oct2021 ; 13 ; Transformer ; Transformer (qty 2) ; NA
+            41 ; None ; Triad ; None ; 22Oct2021 ; 15 ; Transformer ; 1 kVA 115-230 V autotransformer ; NA
+            42 ; AS23723 ; GE ; ; .....2007 ; 100 ; Transformer ; 1 kW medical isol. transformer ; NA
 
         # Other
-            43 ; ProtoBoard ; ContSpec ; ; .....1986 ; 25 ; Prototyping ; Small prototyping board 
+            43 ; ProtoBoard ; ContSpec ; ; .....1986 ; 25 ; Prototyping ; Small prototyping board  ; NA
 
     '''
 if 1:   # Classes
     class Instrument:
-        numfields = 8
+        numfields = 9
         widths = {
             "inst_num": 2,
             "model": 12,
             "mfg": 10,
             "cost": 4,
             "received": 10,
+            "cents_per_day": 5,
         }
         def __init__(self, line):
             self.line = line
@@ -156,6 +170,7 @@ if 1:   # Classes
             self.cost = f[5]
             self.category = f[6]
             self.description = f[7]
+            self.cents_per_day = f[8]
             self.cost = flt(self.cost)
             assert self.cost >= 0
             assert self.category in g.categories, f"{self.category} missing"
@@ -166,7 +181,9 @@ if 1:   # Classes
                  f" {self.mfg:{Instrument.widths['model']}s}"
                  f" {t.yel}${str(self.cost):{Instrument.widths['cost']}s}{t.n}"
                  f" {t.grn}{u:{Instrument.widths['received']}s}{t.n}"
-                 f" {t.sky}{self.description}{t.n}")
+                 f" {t.sky}{self.description}{t.n}"
+                 f" {t.wht}{self.cents_per_day}{t.n}"
+                )
             return s
         def __lt__(self, other):
             return self.model < other.model
@@ -178,7 +195,8 @@ if 1:   # Classes
                 self.received,
                 self.cost,
                 self.category,
-                self.description
+                self.description,
+                self.cents_per_day,
             )
 if 1:   # Utility
     def GetColors():
@@ -289,7 +307,8 @@ if 1:   # Core functionality
             "Date",
             "Cost", 
             "Category",
-            "Description"
+            "Description",
+            "¢/day"
         ]]
         for i in instruments:
             u = i.received.replace(".", " ")
@@ -302,8 +321,9 @@ if 1:   # Core functionality
                 str(i.cost),
                 i.category,
                 i.description,
+                i.cents_per_day
             ])
-        tt.print(o, padding=(0, 0), style=" "*15, alignment="l"*8)
+        tt.print(o, padding=(0, 0), style=" "*15, alignment="l"*9)
     def PerformSearch(args):
         # Get candidates from first regex
         found = []
