@@ -115,7 +115,7 @@ if 1:  # Utility
             -p      Show voltage drop in % vs drop in dB
             -r n    Print dB table in steps of n [{d["-r"]}]
             -t      Print a conversion table amongst common dB measures
-            -v      Print dBV to dBm(600 Ω) table
+            -v      Print dBV to voltage table
         '''))
         exit(status)
     def ParseCommandLine(d):
@@ -124,15 +124,16 @@ if 1:  # Utility
         d["-n"] = 3  # Number of digits
         d["-p"] = False  # % drop vs dB
         d["-r"] = 2  # dB table step
+        d["-r"] = 1  # dB table step
         d["-t"] = False  # Print conversions amongst common dB measures
-        d["-v"] = False  # Print dBV to dBm(600 Ω) table
+        d["-v"] = False  # Print dBV to voltage table
         try:
-            opts, args = getopt.getopt(sys.argv[1:], "5dhn:pr:t")
+            opts, args = getopt.getopt(sys.argv[1:], "5dhn:pr:tv")
         except getopt.GetoptError as e:
             print(str(e))
             exit(1)
         for o, a in opts:
-            if o[1] in list("5dpt"):
+            if o[1] in list("5dptv"):
                 d[o] = not d[o]
             elif o == "-n":
                 d[o] = n = int(a)
@@ -226,9 +227,13 @@ if 1:  # Core functionality
         # Colors
         C = {600: t.magl, 50: t.yell, 75: t.trql}
         c = C.get(R, "t.whtl")
-        w1, w2 = 12, 8
         Title(f"dBm({R} Ω) to voltage")
-        out = [f"{c}{f'dBm({R} Ω)':^{w1}s}{t.n}  {'Voltage, V':^{w2}s}"]
+        if 0:
+            w1, w2 = 12, 8
+            out = [f"{c}{f'dBm({R} Ω)':^{w1}s}{t.n}  {'Voltage, V':^{w2}s}"]
+        else:
+            w1, w2 = 4, 8
+            out = [f"{c}{f'dB':^{w1}s}{t.n}  {'V':^{w2}s}"]
         u = sqrt(R/1000)
         for dBm in range(50, 0, -d["-r"]):
             V = flt(u*10**(dBm/20))
@@ -241,9 +246,13 @@ if 1:  # Core functionality
         if nl:
             print()
     def dBVToVoltage():
-        w1, w2 = 12, 8
         Title("dBV to voltage")
-        out = [f"{t.dBV}{'dBV':^{w1}s}{t.n}  {'Voltage, V':^{w2}s}"]
+        if 0:
+            w1, w2 = 12, 8
+            out = [f"{t.dBV}{'dBV':^{w1}s}{t.n}  {'Voltage, V':^{w2}s}"]
+        else:
+            w1, w2 = 4, 8
+            out = [f"{t.dBV}{'dBV':^{w1}s}{t.n}  {'V':^{w2}s}"]
         for dBV in range(50, 0, -d["-r"]):
             V = flt(10**(dBV/20))
             out.append(f"{t.dBV}{str(dBV):^{w1}s}{t.n}  {V.engsi + 'V':^{w2}s}")
@@ -289,8 +298,7 @@ if __name__ == "__main__":
         elif d["-t"]:
             ConversionTable()
         elif d["-v"]:
-            dBV_dBm600()
+            dBVToVoltage()
         else:
             #dBmToVoltage(50, nl=True)
             dBmToVoltage(600, nl=True)
-            #dBVToVoltage()

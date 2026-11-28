@@ -1,6 +1,7 @@
 '''
 
 ToDo
+    - Add -d option, which means open the default document if it's defined
     - Dealing with bloat and ignoring things
         - Each 'root' directory that is indexed can have a .dsignore file that is used
           like a .gitignore file to provide regular expressions to ignore in the
@@ -53,17 +54,17 @@ if 1:  # Header
         pass
     if 1:  # Imports
         import getopt
-        import glob
-        import os
+        #import glob
+        #import os
         from pathlib import Path as P
-        import pickle
+        #import pickle
         import re
         import subprocess
         import sys
         from time import time
-        from itertools import filterfalse
+        #from itertools import filterfalse
         from os.path import join, isfile, split
-        from pprint import pprint as pp
+        #from pprint import pprint as pp
     if 1:  # Custom imports
         from wrap import dedent
         from selection import Select
@@ -230,6 +231,17 @@ if 1:  # Core functionality
                 et += tm
                 Dbg(f"{len(df.files)} files ({tm} s)")
                 DumpIndexFile(g.index_files["eb"], df)
+                Dbg(f"Indexing HPJ", end="  ")
+                start = flt(time())
+                if wsl:
+                    df = Dirfiles("/mnt/d/ebooks/hpj", clear=True)
+                else:
+                    df = Dirfiles("/cygdrive/d/ebooks/hpj", clear=True)
+                df.add("**/*")
+                tm = time() - start
+                et += tm
+                Dbg(f"{len(df.files)} files ({tm} s)")
+                DumpIndexFile(g.index_files["hpj"], df)
         if 1:  # Datasheets
             Dbg("Indexing manuals & datasheets:", end="  ")
             start = flt(time())
@@ -239,18 +251,6 @@ if 1:  # Core functionality
             et += tm
             Dbg(f"{len(df.files)} files ({tm} s)")
             DumpIndexFile(g.index_files["ds"], df)
-        if 1:  # HP Journal
-            Dbg(f"Indexing HPJ", end="  ")
-            start = flt(time())
-            if wsl:
-                df = Dirfiles("/mnt/d/ebooks/hpj", clear=True)
-            else:
-                df = Dirfiles("/cygdrive/d/ebooks/hpj", clear=True)
-            df.add("**/*")
-            tm = time() - start
-            et += tm
-            Dbg(f"{len(df.files)} files ({tm} s)")
-            DumpIndexFile(g.index_files["hpj"], df)
         print(f"Indexing time = {GetET(et)}")
         exit(0)
     def GetChoices(matches):

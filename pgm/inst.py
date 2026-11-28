@@ -36,7 +36,7 @@ if 1:  # Header
         from lwtest import Assert
         from dputil import PP
         pp = PP()   # Get pprint with current screen width
-        if 1:
+        if 0:
             import debug
             debug.SetDebugger()
     if 1:   # Global variables
@@ -75,11 +75,11 @@ if 1:   # Instrument data
             # 5     Cost
             # 6     Category
             # 7     Description
-            # 8     Power cost cents/day
+            # 8     Power (quiescent)
             #         NA means battery operated
             #         -- means not measured yet
             #         USB means it's a USB 5 V device; following number is current in mA
-            #         Typically measured with Kill-a-Watt
+            #         Typically measured with Kill-a-Watt or my bench line measuring cord
         # The inst_num must be an integer > 0 and sequential.  If a particular
         # instrument is retired, disposed of, etc., then put a '*' after the inst_num.
         # Aneng stuff
@@ -88,11 +88,11 @@ if 1:   # Instrument data
             3 ; AOS03 ; Aneng ; ; 29Oct2024 ; 80 ; DMM ; 20000 count DMM & scope ; NA
 
         # HP stuff
-            4 ; E3615A ; HP ; KR72705221 ; 27Sep2021 ; 95 ; DCPS ; 20 V @ 3 A power supply #2 ; 1.9
-            5 ; E3615A ; HP ; KR83506480 ; .....2002 ; 100 ; DCPS ; 20 V @ 3 A power supply #1 ; 1.9
-            6 ; E3614A ; HP ; KR31500964 ; 24Sep2024 ; 60 ; DCPS ; 8 V @ 6A power supply ; 1.9
-            7 ; 6115A ; HP ; ; ..Jul2006 ; 72 ; DCPS ; 100 V @ 0.4 A power supply ; --
-            8 ; 6236B ; HP ; ; .2Dec2025 ; 35 ; DCPS ; Triple power supply ; --
+            4 ; E3615A ; HP ; KR72705221 ; 27Sep2021 ; 95 ; DCPS ; 20 V @ 3 A power supply #2 ; 7
+            5 ; E3615A ; HP ; KR83506480 ; .....2002 ; 100 ; DCPS ; 20 V @ 3 A power supply #1 ; 7
+            6 ; E3614A ; HP ; KR31500964 ; 24Sep2024 ; 60 ; DCPS ; 8 V @ 6A power supply ; 7
+            7 ; 6115A ; HP ; ; ..Jul2006 ; 72 ; DCPS ; 100 V @ 0.4 A power supply ; 17
+            8 ; 6236B ; HP ; ; .2Dec2025 ; 35 ; DCPS ; Triple power supply ; 20
             9 ; 62012G ; HP ; ; 22Oct2021 ; 36 ; DCPS ; 12 V @ 12 A power supply ; 35
             10 ; 6033A ; HP ; ; .....2015 ; 0 ; DCPS ; 20 V @ 30 A power supply ; --
             11 ; 6038A ; HP ; ; .....2007 ; 150 ; DCPS ; 60 V @ 10 A power supply ; --
@@ -170,19 +170,28 @@ if 1:   # Classes
             self.cost = f[5]
             self.category = f[6]
             self.description = f[7]
-            self.cents_per_day = f[8]
+            self.power_W = f[8]
             self.cost = flt(self.cost)
             assert self.cost >= 0
             assert self.category in g.categories, f"{self.category} missing"
         def __str__(self):
             u = self.received.replace(".", " ")
-            s = (f"{t.red}{self.inst_num:{Instrument.widths['inst_num']}d}"
-                 f" {t.orn}{self.model:{Instrument.widths['model']}s}{t.n}"
-                 f" {self.mfg:{Instrument.widths['model']}s}"
-                 f" {t.yel}${str(self.cost):{Instrument.widths['cost']}s}{t.n}"
-                 f" {t.grn}{u:{Instrument.widths['received']}s}{t.n}"
-                 f" {t.sky}{self.description}{t.n}"
-                 f" {t.wht}{self.cents_per_day}{t.n}"
+            rate = 11.55  # ¢/(kW*hr)
+            try:
+                cost = flt(self.power_W)/1000*rate*24  # ¢/day
+                with cost:
+                    cost.N = 2
+                    Cost = f"{str(cost)} ¢/day"
+            except Exception:
+                Cost = ""
+            s = (f"{t.item_num}{self.inst_num:{Instrument.widths['inst_num']}d}"
+                 f" {t.model}{self.model:{Instrument.widths['model']}s}{t.n}"
+                 f" {t.mfg}{self.mfg:{Instrument.widths['model']}s}"
+                 f" {t.cost}${str(self.cost):{Instrument.widths['cost']}s}{t.n}"
+                 f" {t.date_received}{u:{Instrument.widths['received']}s}{t.n}"
+                 f" {t.desc}{self.description}{t.n}"
+                 f" {t.power}{self.power_W} W{t.n}"
+                 f" {t.cents_per_day}{Cost}{t.n}"
                 )
             return s
         def __lt__(self, other):
@@ -196,7 +205,7 @@ if 1:   # Classes
                 self.cost,
                 self.category,
                 self.description,
-                self.cents_per_day,
+                self.power,
             )
 if 1:   # Utility
     def GetColors():
@@ -204,6 +213,14 @@ if 1:   # Utility
         t.err = t.redl
         t.dbg = t.lill if g.dbg else ""
         t.N = t.n if g.dbg else ""
+        t.item_num = t.red
+        t.model = t.orn
+        t.mfg = t.wht
+        t.cost = t.yel
+        t.date_received = t.grn
+        t.desc = t.skyl
+        t.power = t.wht
+        t.cents_per_day = t.pnkl
     def GetScreen():
         'Return (LINES, COLUMNS)'
         return (
@@ -228,20 +245,22 @@ if 1:   # Utility
         Options:
             -d      Dump the raw data
             -i      Don't ignore case
+            -n      Search for indicated instrument number(s)
         '''))
         exit(status)
     def ParseCommandLine(d):
         d["-d"] = False     # Dump the raw data
         d["-i"] = True      # Ignore case
+        d["-n"] = False     # Search for indicated instrument number(s)
         #if len(sys.argv) < 2:
         #    Usage()
         try:
-            opts, args = getopt.getopt(sys.argv[1:], "dhi") 
+            opts, args = getopt.getopt(sys.argv[1:], "dhin") 
         except getopt.GetoptError as e:
             print(str(e))
             exit(1)
         for o, a in opts:
-            if o[1] in list("di"):
+            if o[1] in list("din"):
                 d[o] = not d[o]
             elif o == "-h":
                 Usage()
@@ -308,7 +327,7 @@ if 1:   # Core functionality
             "Cost", 
             "Category",
             "Description",
-            "¢/day"
+            "Power, W"
         ]]
         for i in instruments:
             u = i.received.replace(".", " ")
@@ -321,13 +340,15 @@ if 1:   # Core functionality
                 str(i.cost),
                 i.category,
                 i.description,
-                i.cents_per_day
+                i.power_W
             ])
         tt.print(o, padding=(0, 0), style=" "*15, alignment="l"*9)
     def PerformSearch(args):
         # Get candidates from first regex
         found = []
-        HandleIntegers(args)
+        if d["-n"]:
+            HandleIntegers(args)
+            exit(0)
         regex = args.pop(0)
         r = re.compile(regex, re.I if d["-i"] else 0)
         for i in instruments:
