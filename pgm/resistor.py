@@ -1,5 +1,6 @@
 '''
 TODO
+    - Show the count of each wattage of resistor
     - Add 'res e' to show EIA values in color
         - EIA 6:  red
         - EIA 12:  yel
@@ -938,10 +939,16 @@ if 1:  # Core functionality
         printed in the t.watt_quarter color.  The 2 W resistors are in the t.watt2 color so that
         they stand out.
         '''
+        # Counts of 1/4 and 2 W resistors
+        s25 = set(g.on_hand.split())
+        s2 = set(g.two_watt.split())
+        n25 = len(s25)
+        n2 = len(s2)
+        nuniq = len(s25 | s2)
         t.print(
             f"{t.hdr}On-hand resistors{t.n}   {t('wht', attr='ul')}Colors{t.n}:  "
-            f"{t.watt_quarter}1/4 watt{t.n}, "
-            f"{t.watt2}2 watt"
+            f"{t.watt_quarter}1/4 watt [{n25}]{t.n}, "
+            f"{t.watt2}2 watt [{n2}]{t.n}, {nuniq} unique values"
         )
         if 0:  # Old method
             print(f"{t.skyl}", end="")

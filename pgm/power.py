@@ -484,14 +484,24 @@ if 1:  # Core functionality
                 print(f"{'-' * i:^{i}s}", end=gap)
             print()
         if 1:  # Table
-            for item in o:
-                print(
-                    f"{item[0]:^{w[0]}s}{gap}"
-                    f"{item[1]:^{w[1]}s}{gap}"
-                    f"{item[2]:^{w[2]}s}{gap}"
-                    f"{item[3]:^{w[3]}s}{gap}"
-                    f"{item[4]:^{w[4]}s}"
-                )
+            end = t.n
+            for i, item in enumerate(o):
+                if i == 3:
+                    start = t.brnl
+                elif i == 7:
+                    start = t.denl
+                elif i == 15:
+                    start = t.magl
+                elif i == 23:
+                    start = t.ygr
+                else:
+                    start = t.wht
+                print(f"{start}{item[0]:^{w[0]}s}{gap}"
+                      f"{item[1]:^{w[1]}s}{gap}"
+                      f"{item[2]:^{w[2]}s}{gap}"
+                      f"{item[3]:^{w[3]}s}{gap}"
+                      f"{item[4]:^{w[4]}s}{end}")
+
 if __name__ == "__main__":
     d = {}  # Options dictionary
     args = ParseCommandLine(d)

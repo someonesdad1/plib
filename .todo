@@ -29,6 +29,7 @@ Reorganization core files
 - dpphys
     - densitydb
 
+    - u.py ParseUnit doesn't work for new SI prefixes Q & R
     - __all__ is useful to document to users what symbols you intend to be public.  It
       was originally emplaced to limit what was imported in a 'from x import *' command,
       but few people do that anymore.
