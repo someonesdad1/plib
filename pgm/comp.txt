@@ -220,7 +220,8 @@ Box 8
 Box 9
     9:1:4    Socket, transistor, TO-92 🟦 socket
     9:1:5    1826-0311 LM201A op amp 🟦 opamp
-    9:2:3    12 V latching relay DPDT 🟦 relay
+    9:2:3    12 V latching relay DPDT, Aromat TW-2E-L-12V-H11🟦 relay
+    9:2:3    5 V latching relay 4PST, HP 0490-1337, Aromat S4EB-L2-5V-H24, 4 A 125 VAC, 3 A 30 VDC🟦 relay (from HP 44470 switching module)
     9:3:6    555 timer 🟦 linear
     9:3:2    556 timer (dual 555) 🟦 linear
     9:5:1    Luxeon star LED, 350 mA max 🟦 opto
@@ -343,7 +344,7 @@ Box 18
     18:2:?    Pins, gold-plated, and matching sockets 🟦 pin
     18:3:?    AGC fuse holder, panel mount 🟦 fuse
     18:3:?    10 A and 0.25 A multimeter fuses (for Aneng DMMs) 🟦 fuse
-    18:3:?    1N5817G Schottky diode, 20 PIV, 1 A 🟦 diode
+    18:3:2    1N5817G Schottky diode, 0.16V@1.8mA, 85mV@107μA forward, 20 PIV, 1 A 🟦 diode
     18:4:?    AGC fuse holder, panel mount 🟦 fuse
     18:4:?    2 A AGC slo-blo fuses 🟦 fuse
     18:5:?    IRF630 N-ch MOSFET 200 V, 9 A, 290 mΩ 62 °C/W TO-220 🟦 MOSFET
@@ -708,3 +709,6 @@ Box 35
 
 Box 36
     36:1:M Battery AA 1.5 V Amazon Basics 25¢ each (Nov 2026)  🟦 battery
+
+# For vim, no wrapping of lines at all:
+# vim: tw=0 wm=0
