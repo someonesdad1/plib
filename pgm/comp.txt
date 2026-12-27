@@ -31,7 +31,7 @@ Box 1
     1:4:2    All Elec. 15 V sound modules 🟦 sound
     1:5:9    Small relays 🟦 relay switch
     1:5:9    Sun Hold 12 V relay 400 ohm 🟦 relay switch
-    1:5:6    5 V Hui Ke relay 124 ohm PCB mount 1 A 125 V @ AC, 2 A @ 30 V DC🟦 relay switch
+    1:5:6    5 V Hui Ke relay 124 Ω DPDT PCB mount 1 A 125 V @ AC, 2 A @ 30 V DC🟦 relay switch
     1:6:9    Capacitor, 100 nF 🟦 capacitor
     1:6:1    Buck converter MPJA 35371 4.5-28 V in, > 3 Vout, 3 A max, heat snk > 10 W 🟦 converter
     1:7:M    #6 solder lugs 🟦 lug

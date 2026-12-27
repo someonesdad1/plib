@@ -1,12 +1,11 @@
-"""
+'''
 ToDo
     - Add -m option for metric output
     - Only print inch or metric
     - For both Cain & Johansson methods, show clearances in red & green
-
+    
 Calculate shaft/hole fits
-"""
-
+'''
 if 1:  # Header
     if 1:  # Copyright, license
         # These "trigger strings" can be managed with trigger.py
@@ -35,28 +34,26 @@ if 1:  # Header
     if 1:  # Global variables
         class G:
             pass
-        in2mm = u("inches") / u("mm")
+        in2mm = u("inches")/u("mm")
         # Colors
-        t.int = t("redl")
-        t.cl = t("grnl")
+        t.int = t("redl")   # Interference
+        t.cl = t("grnl")    # Clearance
         t.msg = t("cynl", attr="ul")
         t.warn = t("magl")
         t.matl = t("ornl")
         t.meth = t("purl")
 if 1:  # Utility
     def Manpage():
-        print(
-            dedent(
-                f"""
+        print(dedent(f'''
         Example
- 
+            
             I have a shaft with a measured OD of 0.9937 inches.  I'd like to make this shaft a
             driving fit into a hole.  What should I bore the mating hole size to?
- 
+            
             Run the script with an argument of 0.9937.  In the report, look under the heading
             "Shaft size is basic".  Next to "Drive", the required hole size is 0.9930, which has an
             interference of 0.75 mils with the shaft.
- 
+            
         The fit names and associated numbers are from page 5.18 of Tubal Cain's (Tom Walshaw)
         "Model Engineers Handbook", 3rd ed.  Here's the text and table from the book [sic]:
         
@@ -89,13 +86,13 @@ if 1:  # Utility
                 Large clearance     -3          -5
             
             An allowance for thermal expansion must be made on engine pistons.
- 
+         
         In the script, the constant under the 'C' column is called c and the constant under the
         thou/in column is called m, both divided by 1000 to give units in inches and inches/inch,
         respectively.  Given the hole diameter d, the shaft diameter D should be
- 
+         
             D = d - (m*d + c) = d*(1 - m) - c
- 
+         
         Temperature differential for shrink fit
         
             The table after Walshaw's method gives the temperature needed to get a shrink fit as
@@ -115,7 +112,7 @@ if 1:  # Utility
             want more of an interference fit; for such cases, set the n value to a number larger
             than 1.  For very stiff materials, you may want to use n values less than 1.  The
             factor n multiplies the interference calculated for metals.
- 
+         
         Johansson system of fits
         
             Machinery's Handbook 19th edition 1971 (page 1514) gives the Johansson system for fits.
@@ -125,8 +122,8 @@ if 1:  # Utility
             For the example given above for the shaft of 0.9937 inches, the Johansson method gives
             a hole size of 0.9930-0.9934 for an easy driving fit compared to the 0.9930 of Tubal
             Cain's method.
- 
-        """.rstrip()
+         
+        '''.rstrip()
             )
         )
         exit(0)
@@ -134,9 +131,9 @@ if 1:  # Utility
         print(*msg, file=sys.stderr)
         exit(status)
     def ParseCommandLine(opt):
-        opt["-f"] = 1  # Adjustment for material (1 = metal)
-        opt["-j"] = False  # Use Johansson method
-        opt["-m"] = False  # Output in mm
+        opt["-f"] = 1       # Adjustment for material (1 = metal)
+        opt["-j"] = False   # Use Johansson method
+        opt["-m"] = False   # Output in mm
         if len(sys.argv) < 2:
             Usage(opt)
         try:
@@ -157,7 +154,7 @@ if 1:  # Utility
     def Usage(opt, status=1):
         name = sys.argv[0]
         print(
-            dedent(f"""
+            dedent(f'''
         Usage:  {name} [options] diameter [unit]
           Print a table showing fits for hole and shaft sizes (inches by
           default).  The command line can include python expressions; the math
@@ -168,15 +165,15 @@ if 1:  # Utility
           -j    Use the Johansson system of fits
           -k    Use the system from MH 1919 pg 880
           -m    Output in mm instead of inches
-        """)
+        ''')
         )
         exit(status)
 if 1:  # Core functionality
     def GetDiameter(arg, opt):
-        """Given the command line arguments collapsed into a space-separated
+        '''Given the command line arguments collapsed into a space-separated
         string, return the command and the diameter in inches that the user
         requested data for.
-        """
+        '''
         try:
             s, unit = ParseUnit(arg, allow_expr=True)
             if not s:
@@ -190,7 +187,7 @@ if 1:  # Core functionality
         if diam <= 0:
             Error("Negative or zero diameter is meaningless.")
         unit = unit if unit else "inches"
-        diam_inches = flt(diam * u(unit) / u("inches"))
+        diam_inches = flt(diam*u(unit)/u("inches"))
         return arg, diam_inches
 if 1:  # Tubal Cain functionality
     if 1:  # Global variables
@@ -224,69 +221,69 @@ if 1:  # Tubal Cain functionality
             "D is hole size in inches"
             f = opt["-f"]
             shaft_size_in = D
-            shaft_size_mm = D * in2mm
+            shaft_size_mm = D*in2mm
             t.print(f"{t.msg}Hole size is basic")
             hole_size_in = float(D)
-            hole_size_mm = in2mm * D
+            hole_size_mm = in2mm*D
             i = "mm" if opt["-m"] else "in"
             c = "mm" if opt["-m"] else "mils"
-            print(
-                f"""
+            print(f'''
                            {t.meth}Tom Walshaw's (Tubal Cain) Method{t.n}
                           Shaft size, {i}       Clearance, {c}
                           --------------       ---------------
-            """[1:].rstrip()
+            '''[1:].rstrip()
             )
             for name, constant, allowance in tc.fits:
-                correction = f * (allowance * hole_size_in + constant) / 1000
+                correction = f*(allowance*hole_size_in + constant)/1000
                 shaft_size_in = hole_size_in + correction
-                shaft_size_mm = shaft_size_in * in2mm
-                clearance_mils = f * (hole_size_in - shaft_size_in) * 1000
-                clearance_mm = clearance_mils * in2mm / 1000
+                shaft_size_mm = shaft_size_in*in2mm
+                clearance_mils = f*(hole_size_in - shaft_size_in)*1000
+                clearance_mm = clearance_mils*in2mm/1000
                 q = f"{t.int if clearance_mm < 0 else t.cl}"
                 if opt["-m"]:
                     print(f"  {name:18s} {shaft_size_mm:16.3f}", end=" ")
                     print(f"{q}{clearance_mm:19.2f}{t.n}")
                 else:
                     print(f"  {name:18s} {shaft_size_in:15.4f}", end=" ")
-                    print(f"{q}{clearance_mils:19.2f}{t.n}")
+                    print(f"{q}{clearance_mils:19.1f}{t.n}")
         def ShaftBasic(D, opt):
             "D is hole size in inches"
             f = opt["-f"]
             shaft_size_in = float(D)
-            shaft_size_mm = in2mm * D
+            shaft_size_mm = in2mm*D
             i = "mm" if opt["-m"] else "in"
             c = "mm" if opt["-m"] else "mils"
             t.print(f"\n{t.msg}Shaft size is basic")
             print(
-                f"""
+                f'''
                            Hole size, {i}       Clearance, {c}
                            -------------       ---------------
-            """[1:].rstrip()
+            '''[1:].rstrip()
             )
             for name, constant, allowance in tc.fits:
-                correction = -f * (allowance * shaft_size_in + constant) / 1000
+                correction = -f*(allowance*shaft_size_in + constant)/1000
                 hole_size_in = shaft_size_in + correction
-                hole_size_mm = hole_size_in * in2mm
-                clearance_mils = f * (hole_size_in - shaft_size_in) * 1000
-                clearance_mm = clearance_mils * in2mm / 1000
+                hole_size_mm = hole_size_in*in2mm
+                clearance_mils = f*(hole_size_in - shaft_size_in)*1000
+                clearance_mm = clearance_mils*in2mm/1000
                 q = f"{t.int if clearance_mm < 0 else t.cl}"
                 if opt["-m"]:
                     print(f"  {name:18s} {hole_size_mm:16.3f}", end=" ")
                     print(f"{q}{clearance_mm:19.2f}{t.n}")
                 else:
                     print(f"  {name:18s} {hole_size_in:15.4f}", end=" ")
-                    print(f"{q}{clearance_mils:19.2f}{t.n}")
+                    print(f"{q}{clearance_mils:19.1f}{t.n}")
         def CalculateFit(cmdline, D, opt):
-            """hole_size_inches is diameter of hole in inches.  opt is the
+            '''hole_size_inches is diameter of hole in inches.  opt is the
             settings dictionary.
-            """
-            Dmm = D * in2mm
+            '''
+            Dmm = D*in2mm
             if opt["-f"] != 1:
                 t.print(f"{t.matl}Material factor is", opt["-f"])
             print("Diameter = " + cmdline)
             print(f"         = {D:.4f} inches")
             print(f"         = {Dmm:.3f} mm")
+            print(f"{' '*30}{t.cl}clearance{' '*5}{t.int}interference{t.n}")
             if not 0.125 <= D <= 2:
                 t.print(f"    {t.warn}Warning:  diameter is outside [1/8, 2] inches")
             print()
@@ -295,31 +292,31 @@ if 1:  # Tubal Cain functionality
         def Temperatures(D, opt):
             "Show temperatures needed to get a shrink fit"
             hole_size_in = float(D)
-            hole_size_mm = in2mm * D
+            hole_size_mm = in2mm*D
             name, constant, allowance = tc.fits[0]
             f = opt["-f"]
             assert name == "Shrink"
-            correction = f * (allowance * hole_size_in + constant) / 1000
+            correction = f*(allowance*hole_size_in + constant)/1000
             shaft_size_in = hole_size_in + correction
-            clearance_in = f * (hole_size_in - shaft_size_in)
-            print(
-                dedent(f"""
+            clearance_in = f*(hole_size_in - shaft_size_in)
+            print()
+            print(dedent(f'''
             
             {t.msg}Temperature differential for shrink fit:{t.n}
               Material    alpha, 1/MK            °C         °F
-              --------    -----------           -----      -----""")
+              --------    -----------           -----      -----''')
             )
             for material, alpha in tc.thermal_expansion:
-                δd = abs(clearance_in / hole_size_in)
+                δd = abs(clearance_in/hole_size_in)
                 # Calculate ΔT in K
-                ΔT = int(δd / alpha)
+                ΔT = int(δd/alpha)
                 print(
-                    f"  {material:12s} {int(alpha * 1e6):6d} {ΔT:18d} {int(ΔT * 9 / 5):10d}"
+                    f"  {material:12s} {int(alpha*1e6):6d} {ΔT:18d} {int(ΔT*9/5):10d}"
                 )
         CalculateFit(cmdline, D, opt)
         Temperatures(D, opt)
 if 1:  # Johansson functionality
-    """
+    '''
     Logic of the Johansson system
  
     The tables give the hole as basic.  Let's take an example, a hole of
@@ -351,12 +348,12 @@ if 1:  # Johansson functionality
         Subtract (-0.00024, +0.00031) from 0.85 to get (0.84969, 0.85024).  The
         hole diameter is thus (0.8497, 0.8502) inches.  Tubal Cain's method gives
         0.8504 for the hole diameter, 0.2 mils above Johansson's method.
-    """
+    '''
     if 1:  # Global variables
         jo = G()
         # Table data:  Machinery's Handbook, 19th ed., pg 1514
-        jo.min = 1 / 32
-        jo.max = 15 + 3 / 4
+        jo.min = 1/32
+        jo.max = 15 + 3/4
         jo.fits = "l r s p e c f".split()
         jo.fit_names = {
             "l": "Light running",
@@ -369,17 +366,17 @@ if 1:  # Johansson functionality
         }
         jo.sizes = (
             # 11 ranges
-            (flt(1 / 32), flt(1 / 8)),  #  0:  0.0312-0.125
-            (flt(1 / 8), flt(1 / 4)),  #  1:  0.125-0.25
-            (flt(1 / 4), flt(13 / 32)),  #  2:  0.25-0.406
-            (flt(13 / 32), flt(23 / 32)),  #  3:  0.406-0.719
-            (flt(23 / 32), flt(1 + 1 / 8)),  #  4:  0.719-1.12
-            (flt(1 + 1 / 8), flt(1 + 7 / 8)),  #  5:  1.12-1.88
-            (flt(1 + 7 / 8), flt(2 + 15 / 16)),  #  6:  1.88-2.94
-            (flt(2 + 15 / 16), flt(4 + 17 / 32)),  #  7:  2.94-4.53
-            (flt(4 + 17 / 32), flt(6 + 7 / 8)),  #  8:  4.53-6.88
-            (flt(6 + 7 / 8), flt(10 + 7 / 16)),  #  9:  6.88-10.4
-            (flt(10 + 7 / 16), flt(15 + 3 / 4)),  # 10:  10.4-15.8
+            (flt(1/32), flt(1/8)),  #  0:  0.0312-0.125
+            (flt(1/8), flt(1/4)),  #  1:  0.125-0.25
+            (flt(1/4), flt(13/32)),  #  2:  0.25-0.406
+            (flt(13/32), flt(23/32)),  #  3:  0.406-0.719
+            (flt(23/32), flt(1 + 1/8)),  #  4:  0.719-1.12
+            (flt(1 + 1/8), flt(1 + 7/8)),  #  5:  1.12-1.88
+            (flt(1 + 7/8), flt(2 + 15/16)),  #  6:  1.88-2.94
+            (flt(2 + 15/16), flt(4 + 17/32)),  #  7:  2.94-4.53
+            (flt(4 + 17/32), flt(6 + 7/8)),  #  8:  4.53-6.88
+            (flt(6 + 7/8), flt(10 + 7/16)),  #  9:  6.88-10.4
+            (flt(10 + 7/16), flt(15 + 3/4)),  # 10:  10.4-15.8
         )
         assert jo.sizes[0][0] == jo.min
         assert jo.sizes[10][1] == jo.max
@@ -478,17 +475,17 @@ if 1:  # Johansson functionality
             ),
         }
     def Johansson(cmdline, D, opt):
-        """cmdline is the string on the command line.  D is the calculated
+        '''cmdline is the string on the command line.  D is the calculated
         diameter in inches and opt is the options dictionary.
-        """
+        '''
         if not jo.min <= D <= jo.max:
             msg = f"Diameter {cmdline!r} must be between {jo.min} and {jo.max} inches"
             Error(msg)
-        print(f"Diameter = {cmdline!r} = {D:.4f} in = {D * 25.4:.3f} mm")
+        print(f"Diameter = {cmdline!r} = {D:.4f} in = {D*25.4:.3f} mm")
         t.print(f"{t.meth}  Johansson's method")
         mm = 25.4
-        hdrh = " " * 31 + "Shaft Diameter"
-        hdrs = " " * 32 + "Hole Diameter"
+        hdrh = " "*31 + "Shaft Diameter"
+        hdrs = " "*32 + "Hole Diameter"
         hdr1 = "                         Inches            Millimeters"
         hdr2 = f"{t.msg}Hole is basic{t.n}         Min      Max         Min      Max"
         hdr3 = f"{t.msg}Shaft is basic{t.n}        Min      Max         Min      Max"
@@ -503,12 +500,12 @@ if 1:  # Johansson functionality
             w = 15
             for i, letter in enumerate(jo.fits):
                 print(f"  {jo.fit_names[letter]:{w}s}", end=" ")
-                a, b = [j / 1e5 for j in jo.fit[letter][i]]
+                a, b = [j/1e5 for j in jo.fit[letter][i]]
                 # Print diameter in inches
                 dlo, dhi = D + a, D + b
-                print(f"{dlo:8.{win}f} {dhi:8.{win}f}", end=" " * 4)
+                print(f"{dlo:8.{win}f} {dhi:8.{win}f}", end=" "*4)
                 # Print diameter in mm
-                print(f"{dlo * mm:8.{wmm}f} {dhi * mm:8.{wmm}f}")
+                print(f"{dlo*mm:8.{wmm}f} {dhi*mm:8.{wmm}f}")
         if 1:  # Shaft is basic
             print()
             print(hdrs)
@@ -517,12 +514,12 @@ if 1:  # Johansson functionality
             w = 15
             for i, letter in enumerate(jo.fits):
                 print(f"  {jo.fit_names[letter]:{w}s}", end=" ")
-                a, b = [-j / 1e5 for j in jo.fit[letter][i]]
+                a, b = [-j/1e5 for j in jo.fit[letter][i]]
                 # Print diameter in inches
                 dlo, dhi = D + a, D + b
-                print(f"{dhi:8.{win}f} {dlo:8.{win}f}", end=" " * 4)
+                print(f"{dhi:8.{win}f} {dlo:8.{win}f}", end=" "*4)
                 # Print diameter in mm
-                print(f"{dlo * mm:8.{wmm}f} {dhi * mm:8.{wmm}f}")
+                print(f"{dlo*mm:8.{wmm}f} {dhi*mm:8.{wmm}f}")
 if __name__ == "__main__":
     opt = {}  # Options dictionary
     arg = ParseCommandLine(opt)

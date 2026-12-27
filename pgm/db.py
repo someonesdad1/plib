@@ -185,6 +185,10 @@ if 1:  # Core functionality
             0 dBm(50 Ω) is 0.2236 V = sqrt(50/1000)
             0 dBm(75 Ω) is 0.2739 V = sqrt(75/1000)
 
+        Reference values:  0 dBm( 50 Ω) = 0.2236 V
+                           0 dBm( 75 Ω) = 0.2739 V
+                           0 dBm(600 Ω) = 0.7746 V
+
         {t.ygr}6 dBm(600 Ω) drop for 1X to 10X scope probe switch{t.n}
         '''))
     def ConversionTable():

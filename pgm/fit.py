@@ -1,4 +1,4 @@
-"""
+'''
 Provides a function that will fit a string into a specified
 number of columns, wrapping as appropriate.  It will do a
 reasonable job, but it's impossible to handle all the
@@ -8,26 +8,19 @@ If called as a script, acts as a simple text formatter.
 
 For another tool which you might find preferable, see the
 python library module textwrap.
-"""
-
+'''
 # Copyright (C) 2009 Don Peterson
 # Contact:  gmail.com@someonesdad1
-
 #
 # Licensed under the Open Software License version 3.0.
 # See http://opensource.org/licenses/OSL-3.0.
 #
-
 import sys
 import getopt
-
-if 1:
+if 0:
     import debug
-
     debug.SetDebugger()
-
 nl = "\n"
-
 # The abbr dictionary will contain abbreviations that should only get one
 # space after themselves when encountered with a period character at the
 # end.
@@ -438,14 +431,12 @@ a = (
 for i in a:
     abbr[i] = ""
 del a
-
-
 def Fit(
     string, columns=75, indent=0, eos_spaces=2, abbreviations=abbr, keep_paragraphs=True
 ):
-    """Fits string into the indicated number of columns and returns the
+    '''Fits string into the indicated number of columns and returns the
     resulting string.
-
+    
     indent          If nonzero, that many spaces are added to the beginning
                     of each line.
     eos_spaces      Controls how many space characters are placed after
@@ -455,13 +446,12 @@ def Fit(
                     period.
     keep_paragraphs If true, paragraphs (as indicated by double newlines)
                     are kept separated.
-    """
-
+    '''
     def Check(word):
-        """Append a space to the word except if it ends with a '.' or ':'.
+        '''Append a space to the word except if it ends with a '.' or ':'.
         If word ends with a '.', append the appropriate number of
         spaces.  If it ends with ':', append two spaces.
-        """
+        '''
         if word[-1] == ".":
             # Strip off leading nonalphanumerics.  This handles text like
             # 'Mr. Smith' and won't allow two spaces to be put after Mr.
@@ -479,7 +469,6 @@ def Fit(
         else:
             word += " "
         return word
-
     def ProcessParagraph(string):
         words, s, line = string.split(), "", " " * indent
         for word in words:
@@ -494,7 +483,6 @@ def Fit(
         if line:
             s += line + nl
         return s
-
     s = ""
     if keep_paragraphs:
         paragraphs = string.split(nl + nl)
@@ -502,21 +490,17 @@ def Fit(
     else:
         s = ProcessParagraph(string)
     return s
-
-
 if __name__ == "__main__":
     # Act as a simple formatter for text.
     columns = 75
     indent = 0
     eos_spaces = 2
-
     def Error(msg, status=1):
         print(msg, file=sys.stderr)
         exit(status)
-
     def Usage(status=1):
         name = sys.argv[0]
-        s = """Usage:  {name} [options] [file1 ...]
+        s = '''Usage:  {name} [options] [file1 ...]
   Does simple text formatting to fit text into a given number of columns.
   Paragraphs are separated by two consecutive newlines and are maintained.
   The indicated files are read and the output is sent to stdout.  If no files
@@ -532,10 +516,9 @@ Options:
       to 2.
   -w columns
       Same as -c option.
-"""[:-1]
+'''[:-1]
         print(s.format(**locals()))
         exit(status)
-
     def ParseCommandLine():
         try:
             optlist, args = getopt.getopt(sys.argv[1:], "c:hi:p:w:")
@@ -573,7 +556,6 @@ Options:
         if not args:
             Usage()
         return args
-
     #
     args = ParseCommandLine()
     for file in args:
