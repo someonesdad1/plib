@@ -105,9 +105,9 @@ if 1:   # Instrument data
             18 ; 54601B ; HP ; ; .....2006 ; 600 ; Scope ; 100 MHz 4 channel scope ; 50
 
         # GR stuff
-            19 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3) ; NA
-            20 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3) ; NA
-            21 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac (qty 3) ; NA
+            19 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac ; NA
+            20 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac ; NA
+            21 ; W5 ; GR ; None ; 29Oct2021 ; 53 ; Transformer ; 6 A Variac ; NA
             22 ; 1432-N ; GR ; ; .....2000 ; 75 ; Resistance; 5 decade resistance box 10 kΩ ; NA
             23 ; W10 ; GR ; ; .....1969 ; 0 ; Transformer ; 10 A Variac ; NA
 

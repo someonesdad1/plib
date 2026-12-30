@@ -1,27 +1,20 @@
 '''
 
 Todo
-    - Consider using num instances for the actual data; though a little more verbose,
-      this allows use of units and uncertainty.
+    - Generate reverse bias data for 1N4148
+    - Implement the file interface to Diode
     - Fill out the Manpage() data.
-    - Switch to encapsulating both forward and reverse data.  The Diode object should be
-      initializable from either a tuple of V/i tuples or a datafile containing
-      experimental data.
-    - The screen printout should include optional color coding for currents:  e.g. lav: μA,
-      wht: mA, red: A.  Voltages:  pnk: μV, cyn: mV, wht: V
-    - The printed data should be easy to read, but a -v option should include an
-      estimate of standard deviation, showing the dispersion of measured values.  For
-      convenience, this can be expressed in a notation like 706(32) analogous to
-      uncertainty, but it will always mean a measured standard deviation.
+
     - The data files can contain notes that can explain the sample size and deviations.
 
-Output useful information about diodes.
+Practical i(V) models of diodes
         
 '''
 if 1:  # Header
     if 1:   # Standard imports
         import collections
         import getopt
+        import math
         import os
         import pathlib
         import re
@@ -55,9 +48,12 @@ if 1:  # Header
         dedent = wrap.dedent
         flt = f.flt
     if 1:   # Global variables
-        t = trm.Trm()
+        t = trm.TrmDP()
         g = dptypes.Constant()
         g.dbg = False
+    if 1:   # Setting state
+        x = flt(0)
+        x.u = True      # Make sure flt instances print microamperes as μA
 if 1:   # Utility
     def GetScreen():
         'Return (LINES, COLUMNS)'
@@ -98,7 +94,7 @@ if 1:   # Utility
           mA.
         Options:
             -4      Use 1N4004 diode
-            -c      Use color coding for voltage and current units
+            -e      Print extended table
             -H      Print manpage
             -n n    Number of significant digits [{d["-n"]}]
             -t      Print a table of voltage & current values
@@ -107,19 +103,17 @@ if 1:   # Utility
         exit(status)
     def ParseCommandLine(d):
         d["-4"] = False  # Use 1N4004 diode
+        d["-e"] = False  # Print extended tables
         d["-n"] = 3      # Number of significant digits
         d["-t"] = False  # Print a table
         d["-v"] = False  # Interpret arguments as voltages
         try:
-            opts, args = getopt.getopt(sys.argv[1:], "4Hhn:tv")
+            opts, args = getopt.getopt(sys.argv[1:], "4eHhn:tv")
         except getopt.GetoptError as e:
             print(str(e))
             exit(1)
-        #if len(sys.argv) < 2:
-        #    print("Diode = 1N4148")
-        #    PrintTable(d["-v"])
         for o, a in opts:
-            if o[1] in list("4tv"):
+            if o[1] in list("4etv"):
                 d[o] = not d[o]
             elif o == "-H":
                 Manpage()
@@ -136,8 +130,7 @@ if 1:   # Utility
         GetColors()
         g.W, g.L = GetScreen()
         return args
-if 1:   # Classes
-    # Original Diode class
+if 0:   # Original Diode class
     class oDiode:
         def __init__(self, V_mV, i_mA, name):
             self.V_mV = V_mV
@@ -146,9 +139,29 @@ if 1:   # Classes
             self.V_vs_i = scipy.interpolate.interp1d(self.i_mA, self.V_mV)
             self.i_vs_V = scipy.interpolate.interp1d(self.V_mV, self.i_mA)
         def V(self, i_mA):
+            if i_mA <= 0.001 and "1N4148" in self.name:
+                return flt(self.V_low_mV(i_mA))
             return flt(self.V_vs_i(i_mA))
         def i(self, V_mV):
+            if V_mV <= 281 and "1N4148" in self.name:
+                return flt(self.i_low_mA(V_mV))
             return flt(self.i_vs_V(V_mV))
+        def V_low_mV(self, i_mA):
+            '''1N4148 forward voltage below or at 1 μA.
+            Input: diode current in mA.
+            Output: diode voltage in mV.
+            '''
+            if i_mA < 0:
+                raise ValueError("Can't have negative current")
+            elif i_mA == 0:
+                return flt(0)
+            return flt(281 + 115*math.log10((i_mA/1e3)/(1e-6)))
+        def i_low_mA(self, V_mV):
+            '''1N4148 forward current below or at 281 mV.
+            Input: diode voltage in mV.
+            Output: diode current in mA.
+            '''
+            return flt(0.001*10**((V_mV - 281)/115))
         def Table(self, voltage=False):
             'Print a table; if voltage is true, print i(V) else V(i)'
             if voltage:
@@ -166,11 +179,11 @@ if 1:   # Classes
                     except Exception:
                         continue
             else:
-                o = [["i", "mV", "Ω"]]
+                o = [["i", "V", "R"]]
                 start, stop = int(self.i_mA[0]), int(self.i_mA[-1])
                 # Microamp data (convert to mA)
-
                 μA = [flt(i/1000) for i in (
+                    0.01, 0.05, 0.1, 0.5, 0.750, 
                     1, 2, 3, 4, 5, 6, 7, 8, 9, 
                     10, 20, 30, 40, 50, 60, 70, 80, 90,
                     100, 200, 300, 400, 500, 600, 700, 800, 900,
@@ -178,23 +191,64 @@ if 1:   # Classes
                 for i_mA in μA:
                     try:
                         V_mV = self.V(i_mA)
-                        #print(f"  {i_mA}    {V_mV}")
+                        if 0:
+                            print(f"  {i_mA}    {V_mV}")
                         if i_mA < 1:
-                            o.append([f"{i_mA*1000} μA", f"{V_mV}", f"{V_mV/i_mA}"])
+                            o.append([f"{i_mA*1000} μA", f"{V_mV} mV", f"{V_mV/i_mA} Ω"])
                         else:
-                            o.append([f"{i_mA} mA", f"{V_mV}", f"{V_mV/i_mA}"])
-                    except Exception:
+                            o.append([f"{i_mA} mA", f"{V_mV} mV", f"{V_mV/i_mA} Ω"])
+                    except ValueError:  # Interpolation failed
                         continue
                 for i_mA in range(start, stop, 10):
+                    if i_mA > 100 and int(i_mA) % 50 != 0:
+                        continue
                     try:
                         V_mV = self.V(i_mA)
-                        #print(f"  {i_mA:3d}    {V_mV}")
-                        o.append([f"{i_mA:3d} mA", f"{V_mV}", f"{V_mV/i_mA}"])
+                        if 0:
+                            print(f"  {i_mA:3d}    {V_mV}")
+                        o.append([f"{i_mA:3d} mA", f"{V_mV} mV", f"{V_mV/i_mA} Ω"])
                     except Exception:
                         continue
             tt.print(o, style=" "*15, alignment="c"*3)
-    # New diode class that handles forward and reverse i(V)
+        def Table_i(self):
+            '''Print the table indexed by current.  This is the form I'll use the most,
+            so it gives the most detail.
+            '''
+            o = [["i", "V", "R"]]
+            I = list(range(1, 10)) + list(range(10, 100, 10)) + list(range(100, 1000, 100))
+            for i_nA in I:
+                if i_nA < 10:
+                    continue
+                i_mA = i_nA/1e6    
+                V_mV = flt(self.V(i_mA))
+                # Put in pure SI form
+                i_A = flt(i_mA/1000)
+                V_V = flt(V_mV/1000)
+                R = flt(V_V/i_A)
+                o.append([f"{i_A.engsi}A", f"{V_V.engsi}V", f"{R.engsi}Ω"])
+            for i_uA in I:
+                i_mA = i_uA/1e3
+                V_mV = flt(self.V(i_mA))
+                # Put in pure SI form
+                i_A = flt(i_mA/1000)
+                V_V = flt(V_mV/1000)
+                R = flt(V_V/i_A)
+                o.append([f"{i_A.engsi}A", f"{V_V.engsi}V", f"{R.engsi}Ω"])
+            for i_mA in I:
+                if i_mA >= 200:
+                    continue
+                V_mV = flt(self.V(i_mA))
+                # Put in pure SI form
+                i_A = flt(i_mA/1000)
+                V_V = flt(V_mV/1000)
+                R = flt(V_V/i_A)
+                o.append([f"{i_A.engsi}A", f"{V_V.engsi}V", f"{R.engsi}Ω"])
+            tt.print(o, style=" "*15, alignment="c"*3)
+if 1:   # New diode class that handles forward and reverse i(V)
     class Diode:
+        '''Use this class to represent diodes that have measured forward and reverse
+        characteristics.
+        '''
         def __init__(self, name, forward_i_vs_V, reverse_i_vs_V, file=None, notes=None):
             '''Encapsulates voltage and current data for a diode.  Arguments are
 
@@ -208,7 +262,7 @@ if 1:   # Classes
             voltage for a current or desired current for voltage.  The intent is to
             cover essentially the whole reasonable range of operation of the device.
 
-            The file's data format is (.x denotes a keyword and will start a new section
+            The data file format is (.x denotes a keyword and will start a new section
             if appropriate.
 
                 .name "Diode's name string"
@@ -239,17 +293,17 @@ if 1:   # Classes
             else:
                 # Our data are in the tuples
                 self.i_fwd, self.V_fwd = forward_i_vs_V   # Forward data
-                self.i_rev, self.V_rev = reverse_i_vs_V   # Reverse data
-                # Interpolation tools
                 self.V_vs_i_fwd = scipy.interpolate.interp1d(self.i_fwd, self.V_fwd)
                 self.i_vs_V_fwd = scipy.interpolate.interp1d(self.V_fwd, self.i_fwd)
-                try:
-                    self.V_vs_i_rev = scipy.interpolate.interp1d(self.i_rev, self.V_rev)
-                    self.i_vs_V_rev = scipy.interpolate.interp1d(self.V_rev, self.i_rev)
-                except Exception:
-                    # Reverse data may not exist
-                    self.V_vs_i_rev = None
-                    self.i_vs_V_rev = None
+                if reverse_i_vs_V is not None:
+                    self.i_rev, self.V_rev = reverse_i_vs_V   # Reverse data
+                    try:
+                        self.V_vs_i_rev = scipy.interpolate.interp1d(self.i_rev, self.V_rev)
+                        self.i_vs_V_rev = scipy.interpolate.interp1d(self.V_rev, self.i_rev)
+                    except Exception:
+                        # Reverse data may not exist
+                        self.V_vs_i_rev = None
+                        self.i_vs_V_rev = None
         def V(self, i_A, reverse=False):
             '''Return the voltage in V for the given current in A.  If reverse is True,
             then the current is the reverse current.
@@ -273,8 +327,8 @@ if 1:   # Classes
                 return flt(self.i_vs_V_fwd(i_A))
         def Table(self, voltage=False):
             'Print a table; if voltage is true, print i(V) else V(i)'
-            # ∞∞ Span the whole range of interest and use color coding for units if -c
-            # is True.
+            # ∞∞ Need to include arguments to print the desired values; if None, then
+            # print the object's default range.
             if voltage:
                 o = [["mV", "mA", "Ω"]]
                 if self.name == "1N4148":
@@ -310,172 +364,221 @@ if 1:   # Classes
                     except Exception:
                         continue
             tt.print(o, style=" "*15, alignment="c"*3)
-if 1:   # 1N4148 data
-    # I've taken the data from the graphs on page 2 in the Fairchild Jan 2007 datasheet
-    # and the numbers are for 25 °C.
-
-    # Maximum ratings 
-    #   Maximum repetitive reverse voltage = 100 V
-    #   Average rectified forward current = 200 mA
-    #   DC forward current = 300 mA
-    #   Recurrent peak forward current = 400 mA
-    #   Non-repetitive peak forward current 
-    #       1s pulse = 1 A
-    #       1 μs pulse = 4 A
-    #   Operating junction temperature = 175 °C
-    # Characteristics at 25 °C
-    #   Forward voltage @ 5 mA:  0.62 to 0.72
-    #   Forward voltage @ 10 mA: 1.0 V max
-    #   Reverse leakage:  25 nA @ 20 V; 50 μA @ 20 V and 150 °C
-
-    i_rev = [j/1e9 for j in [15, 18, 20, 23, 26, 31.5, 41, 52.5, 76, 113]]
-    V_rev = list(range(10, 101, 10))
-    assert len(i_rev) == len(V_rev)
-
-    # Reverse current:  semilog plot, points are [voltage, current]
-    # The reverse current approximately doubles for every 10 K increase in temperature
-    #   Fig 2: V and nA
-    #       10, 15
-    #       20, 18
-    #       30, 20
-    #       40, 23
-    #       50, 26
-    #       60, 31.5
-    #       70, 41
-    #       80, 52.5
-    #       90, 76
-    #       100, 113
-    #   Fig 1: V and μA
-    #       135, 1
-    #       141, 10
-    #       152, 100
-    #
-    # Forward current:  semilog plot, points are [voltage, current]
-    #   Fig 3: mV and μA
-    #       249.5, 1
-    #       357.5, 10
-    #       500, 100
-    #   Fig 4: mV and mA
-    #       500, 0.1
-    #       615, 1
-    #       735, 10
-    #   Fig 5: mV and mA
-    #       735, 10
-    #       800, 30
-    #       840, 50
-    #       870, 70
-    #       915, 100
-    #       1040, 200
-    #       1140, 300
-    #       1220, 400
-    #       1280, 500
-    #       1340, 600
-    #       1400, 700
-    #       1435, 800
-
-    # The following data were measured on 27 Dec 2026 around 11 am for a 1N4148 diode
-    # from my Altoids "Diodes, LED" box.  The Aneng 870 measured the current and the
-    # Aneng AOS03 measured the voltage across the diode.  For the first set of data I
-    # used the HP E3615A#2 power supply; for the second, the HP 6115A because it was
-    # easier to set to the currents of the first test (finicky adjustments).
-    #
-    # Column 0 is current in μA through diode, column 1 is voltage in mV across diode
-    data1 = '''
-        0.05      123.8
-        0.13      180.23
-        0.75      268.6
-        1.07      284.6
-        2.03      316.7
-        5.86      368.6
-        10.43     396.2
-        21.88     431.3
-        46        465.3
-        78        489.7
-        104.44    503.4
-        201.6     533.6
-        335       557
-        482.3     573.6
-        756.8     594.3
-        909.9     602.7
-        1045.9    608.9
-        1517.8    626
-        1929.8    637.1
-        2147      642.2
-        3967      671
-        6017      691.5
-        8726      710.4
-        10911     722.3
-        20240     757.4
-        30450     782.9
-        53400     821.5
-        76050     849
-        100220    872.7
-        128820    896.5
-        148820    911.5
-        178200    932.2
-        197150    944.4
-    '''
-    # The following is a repeat of the first measurements, showing (except for the first
-    # three low current measurements) that the repeatability is around ±2 parts out of
-    # 1000 (based on calculating the diode's resistance and comparing the resistance
-    # ratio).
-    data2 = '''
-        0.05      118.4
-        0.15      179.9
-        0.75      266.2
-        1.07      284.8
-        2.03      317.4
-        5.86      369.6
-        10.44     397.3
-        21.88     432.2
-        46        466.6
-        78        490.6
-        104.5     504
-        201.7     534
-        334.9     557
-        482.3     573.6
-        756.1     593.9
-        909.3     602.3
-        1045      608.6
-        1515      625.6
-        1929.6    636.7
-        2144      641.6
-        3969      670.6
-        6021      690.9
-        8729      710
-        10925     721.8
-        20260     757.1
-        30440     782.4
-        53420     821.3
-        76080     848.7
-        100240    872.6
-        128830    896.5
-        148850    911.4
-        178220    931.7
-        197180    943.9
-    '''
-    if 1:   # Use the new data
-        i_mA, V_mV = [], []
-        for i in data1.split("\n"):
-            if not i.strip():
-                continue
-            i, V = i.strip().split()
-            i, V = flt(i)/1000, flt(V)
-            i_mA.append(i)
-            V_mV.append(V)
-        d4148 = oDiode(V_mV, i_mA, "1N4148")
-    else:
-        # Old 1N4148 data
-        # Voltage is in mV, current is in mA
-        d4148_V = [401, 433, 476, 508, 541, 582, 614, 646, 691, 729,
-                771, 835, 861, 902, 978]
-        d4148_i = [0.010, 0.0198, 0.0502, 0.1, 0.206, 0.508, 1.01, 2, 5.02, 10, 20.1,
-                50, 70, 100, 201]
-        d4148 = oDiode(d4148_V, d4148_i, "1N4148")
-if 1:   # Data
+        def GetData(file):
+            raise Exception("Not implemented")
+    class D1N4148(Diode):
+        'Diode model based on the Fairchild Jan 2007 datasheet'
+        def __init__(self):
+            self.name = "1N4148"
+            self.notes = dedent('''
+                Maximum ratings 
+                  Maximum repetitive reverse voltage = 100 V
+                  Average rectified forward current = 200 mA
+                  DC forward current = 300 mA
+                  Recurrent peak forward current = 400 mA
+                  Non-repetitive peak forward current 
+                      1s pulse = 1 A
+                      1 μs pulse = 4 A
+                  Operating junction temperature = 175 °C
+                Characteristics at 25 °C
+                  Forward voltage @ 5 mA:  0.62 to 0.72
+                  Forward voltage @ 10 mA: 1.0 V max
+                  Reverse leakage:  25 nA @ 20 V; 50 μA @ 20 V and 150 °C
+            ''')
+            # For currents <= 10 mA, we use the semilog relationship shown in the
+            # datasheet.  For higher currents, we use interpolation from figure 5
+            # in the Fairchild datasheet.
+            if 1:   # Datasheet interpolation
+                V_mV = (735, 800, 840, 870, 915, 1040, 1140, 1220, 1280, 1340, 1400, 1435)
+                i_mA = ( 10,  30,  50,  70, 100,  200,  300,  400,  500,  600,  700,  800)
+                V = [flt(i/1000) for i in V_mV]
+                i = [flt(j/1000) for j in i_mA]
+                self.i_vs_V_fwd = scipy.interpolate.interp1d(V, i)
+                self.V_vs_i_fwd = scipy.interpolate.interp1d(i, V)
+            if 1:   # Math model
+                # Use a math model for <= 10 mA:  From fig 3 & 4 in Fairchild datasheet, 
+                # points for linear regression are:
+                #   (x, y) for HP-42s linear regression:
+                #   (0.5, -4)
+                #   (0.735, -2)
+                # Model parameters:  m = slope, b = y intercept
+                # This is for a semilog plot.
+                self.m, self.b = 8.5106, -8.2553
+        def V(self, i_A, reverse=False):
+            '''Return the voltage in V for the given current in A.  If reverse is True,
+            then the current is the reverse current.
+            '''
+            if not i_A:
+                return flt(0)
+            elif i_A < 0:
+                raise ValueError("Current cannot be negative")
+            if reverse:
+                raise Exception("Not implemented")
+            else:
+                if i_A <= 10e-3:    # Use math model for <= 10 mA
+                    V_V = flt((math.log10(i_A) - self.b)/self.m)
+                    return V_V
+                else:
+                    # Use interpolation
+                    return self.V_vs_i_fwd(i_A)
+        def i(self, V_V, reverse=False):
+            '''Return the current in A for the given voltage in V.  If reverse is True,
+            then the current returned is the the reverse current for the applied
+            voltage.
+            '''
+            if not V_V:
+                return flt(0)
+            elif V_V < 0:
+                raise ValueError("Voltage cannot be negative")
+            if reverse:
+                raise Exception("Not implemented")
+            else:
+                if V_V <= 0.735:    # This is for currents <= 10 mA
+                    # From fig 3 & 4 in Fairchild datasheet
+                    return flt(10**(self.m*V_V + self.b))
+                else:
+                    # Use interpolation
+                    return self.i_vs_V_fwd(V_V)
+        def Table(self, voltage=False):
+            'Print a table; if voltage is true, print i(V) else V(i)'
+            if voltage:
+                self.Table_V()
+            else:
+                self.Table_i()
+        def Table_V(self):
+            'Print the table indexed by voltage'
+            extended = d["-e"]
+            x = flt(0)
+            o = [["V", "i", "R"]]
+            V = list(range(300, 1001, 20)) + [1100, 1200, 1300, 1400]
+            if extended:
+                V = [30, 50, 75, 100, 150, 200, 250] + V
+            with x:
+                x.N = 2     # Use only two figures
+                for mV in V:
+                    V_V = flt(mV/1000)
+                    try:
+                        i_A = flt(self.i(V_V))
+                    except ValueError:
+                        continue
+                    R = flt(V_V/i_A)
+                    o.append([f"{V_V.engsi}V", f"{i_A.engsi}A", f"{R.engsi}Ω"])
+                tt.print(o, style=" "*15, alignment="c"*3)
+        def Table_i(self):
+            'Print the table indexed by current'
+            extended = d["-e"]
+            o = [["i", "V", "R"]]
+            I = list(range(1, 10)) + list(range(10, 100, 10)) + list(range(100, 1000, 100))
+            if extended:
+                for i_nA in I:
+                    if i_nA < 10:
+                        continue
+                    i_A = flt(i_nA*1e-9)
+                    V_V = flt(self.V(i_A))
+                    R = flt(V_V/i_A)
+                    o.append([f"{i_A.engsi}A", f"{V_V.engsi}V", f"{R.engsi}Ω"])
+            for i_uA in I:
+                i_A = flt(i_uA*1e-6)
+                V_V = flt(self.V(i_A))
+                R = flt(V_V/i_A)
+                o.append([f"{i_A.engsi}A", f"{V_V.engsi}V", f"{R.engsi}Ω"])
+            for i_mA in I:
+                if (i_mA > 800) or (not extended and i_mA > 100):
+                    continue
+                i_A = flt(i_mA*1e-3)
+                V_V = flt(self.V(i_A))
+                R = flt(V_V/i_A)
+                o.append([f"{i_A.engsi}A", f"{V_V.engsi}V", f"{R.engsi}Ω"])
+            tt.print(o, style=" "*15, alignment="c"*3)
+    if 0:   # Measured 1N4148 data
+        # The following data were measured on 27 Dec 2026 around 11 am for a 1N4148 diode
+        # from my Altoids "Diodes, LED" box.  The Aneng 870 measured the current and the
+        # Aneng AOS03 measured the voltage across the diode.  For the first set of data I
+        # used the HP E3615A#2 power supply; for the second, the HP 6115A because it was
+        # easier to set to the currents of the first test (finicky adjustments).  Room
+        # temperature was 22 °C.
+        #
+        # Column 0 is current in μA through diode, column 1 is voltage in mV across diode
+        data1 = '''
+            0.05      123.8
+            0.13      180.23
+            0.75      268.6
+            1.07      284.6
+            2.03      316.7
+            5.86      368.6
+            10.43     396.2
+            21.88     431.3
+            46        465.3
+            78        489.7
+            104.44    503.4
+            201.6     533.6
+            335       557
+            482.3     573.6
+            756.8     594.3
+            909.9     602.7
+            1045.9    608.9
+            1517.8    626
+            1929.8    637.1
+            2147      642.2
+            3967      671
+            6017      691.5
+            8726      710.4
+            10911     722.3
+            20240     757.4
+            30450     782.9
+            53400     821.5
+            76050     849
+            100220    872.7
+            128820    896.5
+            148820    911.5
+            178200    932.2
+            197150    944.4
+        '''
+        # The following is a repeat of the first measurements, showing (except for the first
+        # three low current measurements) that the repeatability is around ±2 parts out of
+        # 1000 (based on calculating the diode's resistance and comparing the resistance
+        # ratio).
+        data2 = '''
+            0.05      118.4
+            0.15      179.9
+            0.75      266.2
+            1.07      284.8
+            2.03      317.4
+            5.86      369.6
+            10.44     397.3
+            21.88     432.2
+            46        466.6
+            78        490.6
+            104.5     504
+            201.7     534
+            334.9     557
+            482.3     573.6
+            756.1     593.9
+            909.3     602.3
+            1045      608.6
+            1515      625.6
+            1929.6    636.7
+            2144      641.6
+            3969      670.6
+            6021      690.9
+            8729      710
+            10925     721.8
+            20260     757.1
+            30440     782.4
+            53420     821.3
+            76080     848.7
+            100240    872.6
+            128830    896.5
+            148850    911.4
+            178220    931.7
+            197180    943.9
+        '''
+    # Model for the 1N4148 diode
+    d1N4148 = D1N4148()
+if 1:   # 1N4004 model
     d4004_V = [557, 590, 620, 660, 692, 721, 756, 775, 800, 818, 828]
     d4004_i = [0.5, 1.06, 2.02, 5.01, 10.1, 20.9, 50.9, 101, 203, 500, 1000]
-    d4004 = oDiode(d4004_V, d4004_i, "1N4004")
+    d1N4004 = Diode("1N4004", (d4004_V, d4004_i), None)
 if 1:   # Functions
     def PrintTable(voltage=False):
         diode.Table(voltage)
@@ -483,7 +586,6 @@ if 1:   # Functions
 
 if __name__ == "__main__":  
     d = {}  # Options dictionary
-    diode = d4148
     args = ParseCommandLine(d)
     # Get diode = which diode model to use
     if d["-4"]:
@@ -491,6 +593,7 @@ if __name__ == "__main__":
         diode = d4004
     else:
         print("Diode = 1N4148")
+        diode = d1N4148
     if not args or d["-t"]:
         PrintTable(d["-v"])
     else:

@@ -1725,7 +1725,7 @@ if not old:   # New TakeApart/Fmt
             self.rlz = False        # Remove Leading Zero (e.g., .123 instead of 0.123)
             self.rtdp = False       # Retain Trailing Decimal Point (e.g., 3. instead of 3)
             self.rtz = False        # Remove Trailing Zeros in the fractional part
-            self.u = False          # Use Unicode: ×10ⁿ for scientific, superscripts, and ∠ for angles
+            self.u = True           # Use Unicode: ×10ⁿ for scientific, superscripts, and ∠ for angles
             self.ul = False         # Underline the angle in polar mode (mimics HP-42s display)
             self.unit = ''          # Physical unit string to append (e.g., 'V', 'Hz', 'Ω')
             self.width = None       # Fixed width for padding (not yet implemented)
@@ -1821,7 +1821,8 @@ if not old:   # New TakeApart/Fmt
             dot = '.' if (c.frac_part or not self.rtdp) else ''
             if prefix is None:
                 return f"{c.sign}{c.int_part}{dot}{c.frac_part}{self.exp_char}{ev}"
-            if not self.u and prefix == 'µ': prefix = 'u'
+            if not self.u and prefix == 'µ':
+                prefix = 'u'
             res = f'{c.sign}{c.int_part}{dot}{c.frac_part}{sep}{prefix}{self.unit}'
             if self.rlz and res.startswith('0.'): res = res[1:]
             return res

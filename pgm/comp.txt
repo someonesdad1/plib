@@ -27,6 +27,7 @@ Box 1
     1:2:1    CAT5 jack connector, female RJ-45, panel mount 🟦 jack connector
     1:2:7    Capacitor, 20 pF 🟦 capacitor
     1:3:1    3-5 V piezo device 🟦 sound
+    1:3:6    NAiS 5 V relay 4PDT 80 mA 🟦 relay switch
     1:4:4    Various Radio Shack (276-1657) CdS photocells 🟦 opto
     1:4:2    All Elec. 15 V sound modules 🟦 sound
     1:5:9    Small relays 🟦 relay switch
