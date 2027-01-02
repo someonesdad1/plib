@@ -143,8 +143,8 @@ if 0:   # Original Diode class
             self.V_mV = V_mV
             self.i_mA = i_mA
             self.name = name
-            self.V_vs_i = scipy.interpolate.interp1d(self.i_mA, self.V_mV)
-            self.i_vs_V = scipy.interpolate.interp1d(self.V_mV, self.i_mA)
+            self.V_vs_i = interp1d(self.i_mA, self.V_mV)
+            self.i_vs_V = interp1d(self.V_mV, self.i_mA)
         def V(self, i_mA):
             if i_mA <= 0.001 and "1N4148" in self.name:
                 return flt(self.V_low_mV(i_mA))
@@ -303,16 +303,16 @@ if 1:   # New diode class that handles forward and reverse i(V)
                 if 1:   # Convert to array of flt
                     self.i_fwd = [flt(j) for j in self.i_fwd]
                     self.V_fwd = [flt(j) for j in self.V_fwd]
-                self.V_vs_i_fwd = scipy.interpolate.interp1d(self.i_fwd, self.V_fwd)
-                self.i_vs_V_fwd = scipy.interpolate.interp1d(self.V_fwd, self.i_fwd)
+                self.V_vs_i_fwd = interp1d(self.i_fwd, self.V_fwd)
+                self.i_vs_V_fwd = interp1d(self.V_fwd, self.i_fwd)
                 if reverse_i_vs_V is not None:
                     self.i_rev, self.V_rev = reverse_i_vs_V   # Reverse data
                     if 1:   # Convert to array of flt
                         self.i_rev = [flt(j) for j in self.i_rev]
                         self.V_rev = [flt(j) for j in self.V_rev]
                     try:
-                        self.V_vs_i_rev = scipy.interpolate.interp1d(self.i_rev, self.V_rev)
-                        self.i_vs_V_rev = scipy.interpolate.interp1d(self.V_rev, self.i_rev)
+                        self.V_vs_i_rev = interp1d(self.i_rev, self.V_rev)
+                        self.i_vs_V_rev = interp1d(self.V_rev, self.i_rev)
                     except Exception:
                         # Reverse data may not exist
                         self.V_vs_i_rev = None
@@ -406,8 +406,8 @@ if 1:   # New diode class that handles forward and reverse i(V)
                 i_mA = ( 10,  30,  50,  70, 100,  200,  300,  400,  500,  600,  700,  800)
                 V = [flt(i/1000) for i in V_mV]
                 i = [flt(j/1000) for j in i_mA]
-                self.i_vs_V_fwd = scipy.interpolate.interp1d(V, i)
-                self.V_vs_i_fwd = scipy.interpolate.interp1d(i, V)
+                self.i_vs_V_fwd = interp1d(V, i)
+                self.V_vs_i_fwd = interp1d(i, V)
             if 1:   # Math model
                 # Use a math model for <= 10 mA:  From fig 3 & 4 in Fairchild datasheet, 
                 # points for linear regression are:
