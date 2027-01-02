@@ -20,14 +20,9 @@ if 1:  # Header
         import re
         import sys
     if 1:   # Custom imports
-        try:
-            import scipy
-            interp1d = scipy.interpolate.interp1d
-        except ImportError:
-            # We need scipy's linear interpolation routine.  Here's a pure-python
-            # replacement for it written by Gemini.
-            from interp1d import Interp1d
-            interp1d = Interp1d
+        # We need scipy's linear interpolation routine.  Here's a pure-python
+        # replacement for it written by Gemini.
+        from interp1d import Interp1d
         import columnize
         import dpstr
         import dptypes
@@ -50,6 +45,7 @@ if 1:  # Header
         defaultdict = collections.defaultdict
         deque = collections.deque
         namedtuple = collections.namedtuple
+        interp1d = Interp1d
         #
         Columnize = columnize.Columnize
         dedent = wrap.dedent
