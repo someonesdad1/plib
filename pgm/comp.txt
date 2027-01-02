@@ -221,8 +221,8 @@ Box 8
 Box 9
     9:1:4    Socket, transistor, TO-92 🟦 socket
     9:1:5    1826-0311 LM201A op amp 🟦 opamp
-    9:2:3    12 V latching relay DPDT, Aromat TW-2E-L-12V-H11🟦 relay
-    9:2:3    5 V latching relay 4PST, HP 0490-1337, Aromat S4EB-L2-5V-H24, 4 A 125 VAC, 3 A 30 VDC🟦 relay (from HP 44470 switching module)
+    9:2:2    12 V latching relay DPDT, Aromat TW-2E-L-12V-H11🟦 relay
+    9:2:2    5 V latching relay 4PST, HP 0490-1337, Aromat S4EB-L2-5V-H24, 4 A 125 VAC, 3 A 30 VDC🟦 relay
     9:3:6    555 timer 🟦 linear
     9:3:2    556 timer (dual 555) 🟦 linear
     9:5:1    Luxeon star LED, 350 mA max 🟦 opto

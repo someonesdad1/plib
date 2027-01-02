@@ -20,7 +20,14 @@ if 1:  # Header
         import re
         import sys
     if 1:   # Custom imports
-        import scipy
+        try:
+            import scipy
+            interp1d = scipy.interpolate.interp1d
+        except ImportError:
+            # We need scipy's linear interpolation routine.  Here's a pure-python
+            # replacement for it written by Gemini.
+            from interp1d import Interp1d
+            interp1d = Interp1d
         import columnize
         import dpstr
         import dptypes
@@ -293,10 +300,16 @@ if 1:   # New diode class that handles forward and reverse i(V)
             else:
                 # Our data are in the tuples
                 self.i_fwd, self.V_fwd = forward_i_vs_V   # Forward data
+                if 1:   # Convert to array of flt
+                    self.i_fwd = [flt(j) for j in self.i_fwd]
+                    self.V_fwd = [flt(j) for j in self.V_fwd]
                 self.V_vs_i_fwd = scipy.interpolate.interp1d(self.i_fwd, self.V_fwd)
                 self.i_vs_V_fwd = scipy.interpolate.interp1d(self.V_fwd, self.i_fwd)
                 if reverse_i_vs_V is not None:
                     self.i_rev, self.V_rev = reverse_i_vs_V   # Reverse data
+                    if 1:   # Convert to array of flt
+                        self.i_rev = [flt(j) for j in self.i_rev]
+                        self.V_rev = [flt(j) for j in self.V_rev]
                     try:
                         self.V_vs_i_rev = scipy.interpolate.interp1d(self.i_rev, self.V_rev)
                         self.i_vs_V_rev = scipy.interpolate.interp1d(self.V_rev, self.i_rev)
@@ -450,9 +463,11 @@ if 1:   # New diode class that handles forward and reverse i(V)
             extended = d["-e"]
             x = flt(0)
             o = [["V", "i", "R"]]
-            V = list(range(300, 1001, 20)) + [1100, 1200, 1300, 1400]
             if extended:
+                V = list(range(300, 1001, 10)) + [1100, 1200, 1300, 1400]
                 V = [30, 50, 75, 100, 150, 200, 250] + V
+            else:
+                V = list(range(300, 1001, 20)) + [1100, 1200, 1300, 1400]
             with x:
                 x.N = 2     # Use only two figures
                 for mV in V:
